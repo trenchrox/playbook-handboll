@@ -54,3 +54,7 @@ Jämförelsen mellan apparna finns i sviterepot `trenchrox/handbollssviten`, `CL
 - Filen är en **kopia** som ska vara lika i alla repon (PracticePlanner, Playbook, Tracker, Teambuilder, Match Summary och handbollssviten). Ändra den inte här för sig: uppdatera alla kopior samtidigt.
 - Standarden gäller **nya** ID:n och de format apparna utbyter. Playbook följer den inte fullt ut än: befintliga ID:n har andra format och får inte ändras utan migrering.
 - Playbook skapar `handbollssviten/diagram@1` när appen körs inbäddat (se "Inbäddat läge").
+
+## Svitbandet (infört 2026-12-03)
+
+Överst i appen ligger ett 44 px högt band med **Hem**, namnen på de andra apparna (länkar, den aktiva markerad) och klubbens namn och logga från `svit_session` (bara visning, appen skriver aldrig dit). Det är ett eget `<script data-app="playbook">` längst ner i filen som bygger bandet och sin egen CSS. **Koden är identisk i alla appar**: ändra den inte här för sig, utan i `svitband.js` i `trenchrox/handbollssviten` och kopiera till alla. Hem-knappen i sidomenyn är borttagen. Bandet döljs vid utskrift, i inbäddat läge (`?embed=1` i iframe), i visningsläget (`body.present`) och flyttar den utfällda menyn i ritytan under sig. Lagval i bandet finns inte än.
