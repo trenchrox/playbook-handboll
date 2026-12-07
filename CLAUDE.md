@@ -55,6 +55,10 @@ Jämförelsen mellan apparna finns i sviterepot `trenchrox/handbollssviten`, `CL
 - Standarden gäller **nya** ID:n och de format apparna utbyter. Playbook följer den inte fullt ut än: befintliga ID:n har andra format och får inte ändras utan migrering.
 - Playbook skapar `handbollssviten/diagram@1` när appen körs inbäddat (se "Inbäddat läge").
 
+## Manualen: samla tio ändringar (regel från 2026-12-07)
+
+Manualen (`docs/guide.html` och `docs/Playbook-guide.pdf`) skrivs **inte om vid varje ändring**. Samla ändringar i `docs/guide-att-uppdatera.md`, en rad per ändring som påverkar vad en användare ser eller gör (version, vad som ändrats, vilket avsnitt som berörs). När listan har **10 ändringar**: skriv om guiden, bygg om PDF:en (`node docs/make_guide_pdf.cjs`) och kopiera båda till `trenchrox/handbollssviten` (`manualer/`), töm listan och sätt manualens versionstext till den nya versionen. Fram till dess står manualens versionstext kvar på den version den senast uppdaterades till. Versionshöjning, tester och commit-meddelanden gäller som vanligt. Användaren kan be om en uppdatering före tio, och då gäller det den gången. Regeln är gemensam för hela sviten.
+
 ## Svitbandet (infört 2026-12-03)
 
 Överst i appen ligger ett 44 px högt band med **Hem**, namnen på de andra apparna (länkar, den aktiva markerad) och klubbens namn och logga från `svit_session` (bara visning, appen skriver aldrig dit). Det är ett eget `<script data-app="playbook">` längst ner i filen som bygger bandet och sin egen CSS. **Koden är identisk i alla appar**: ändra den inte här för sig, utan i `svitband.js` i `trenchrox/handbollssviten` och kopiera till alla. Hem-knappen i sidomenyn är borttagen. Bandet döljs vid utskrift, i inbäddat läge (`?embed=1` i iframe), i visningsläget (`body.present`) och flyttar den utfällda menyn i ritytan under sig. Lagval i bandet finns inte än.
