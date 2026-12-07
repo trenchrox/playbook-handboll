@@ -24,7 +24,7 @@ const CHROMIUM = '/opt/pw-browsers/chromium';
   await page.pdf({
     path: out, preferCSSPageSize: true, printBackground: true,
     displayHeaderFooter: true, headerTemplate: '<span></span>',
-    footerTemplate: '<div style="width:100%;font:8pt Arial,sans-serif;color:#777;padding:0 15mm;display:flex;justify-content:space-between"><span>Playbook · guide · v1.2 beta</span><span><span class="pageNumber"></span></span></div>',
+    footerTemplate: '<div style="width:100%;font:8pt Arial,sans-serif;color:#777;padding:0 15mm;display:flex;justify-content:space-between"><span>Playbook · guide · v2.4 beta</span><span><span class="pageNumber"></span></span></div>',
   });
   await browser.close();
   console.log('Skrev', out, fs.statSync(out).size, 'byte');
