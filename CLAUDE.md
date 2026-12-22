@@ -11,7 +11,7 @@ Det finns ingen inloggning, ingen profil, inget namn, ingen PIN och ingen välko
 **Vad som sparas och var:**
 - IndexedDB, databas `handball_playbook` (version 1), store `kv`, nyckel `root`. Hela datan ligger i ett objekt: `{v:3, patterns[], trash[], settings{def,speed,theme,showPaths,showDefNums}, draft}`. Sparas av `persist()` med 260 ms debounce.
 - Pågående utkast ligger i `root.draft`.
-- Ingen localStorage, ingen sessionStorage.
+- localStorage: bara nyckeln `handball_playbook.backup` (sedan 2.6), tiden i millisekunder för senaste export av banken. Den skrivs av `exportBank()`, visas som "Senast exporterad" i Inställningar, tas bort av "Nollställ allt" och ligger med flit utanför banken, så att en importerad bank inte tar med sig ett gammalt datum. Inbäddat läge läser och skriver den aldrig. Ingen sessionStorage.
 - Service worker-cache: `handboll-playbook-v1`.
 
 **Är datan knuten till inloggningen?** Det finns ingen inloggning. All data på enheten delas av den som öppnar appen.
@@ -34,7 +34,7 @@ Det finns ingen inloggning, ingen profil, inget namn, ingen PIN och ingen välko
 PracticePlanner använder Playbook som ritverktyg för planbilder. Planeraren öppnar `playbook.html?embed=1` i en `iframe` (helskärm), och ritningen skickas tillbaka med `postMessage`. Ingen navigering och ingen delad lagring behövs.
 
 - **Aktivering:** `EMBED` är sann bara om `?embed=1` finns **och** sidan ligger i en iframe (`window.parent !== window`). Öppnas `?embed=1` direkt i en flik fungerar appen som vanligt.
-- **I inbäddat läge:** menyn, Visning och Spara är dolda (`body.embed`), och verktygsraden börjar med **Avbryt**, övningens namn och **Klar**. Appen startar med ett tomt utkast utan försvar, **läser eller skriver aldrig `handball_playbook`** (`persist()` gör inget) och rör inte bankens utkast.
+- **I inbäddat läge:** menyn, Visning och Spara är dolda (`body.embed`), och verktygsraden börjar med **Avbryt**, övningens namn och **Klar**. Mönstrets namn med "Osparat" (`#docName`) visas inte. Appen startar med ett tomt utkast utan försvar, **läser eller skriver aldrig `handball_playbook`** (`persist()` gör inget) och rör inte bankens utkast.
 - **Protokoll** (version 1, bara samma adress: `e.origin === location.origin` och `e.source === window.parent` kontrolleras åt båda håll):
   - Playbook → förälder `{type:'svit:ready'}` när appen är laddad.
   - Förälder → Playbook `{type:'svit:load', theme, title, diagram?}`. `diagram` är en befintlig ritning att redigera, annars börjar man på tom plan.
@@ -62,3 +62,13 @@ Manualen (`docs/guide.html` och `docs/Playbook-guide.pdf`) skrivs **inte om vid 
 ## Svitbandet (infört 2026-12-03)
 
 Överst i appen ligger ett 44 px högt band med **Hem**, namnen på de andra apparna (länkar, den aktiva markerad) och klubbens namn och logga från `svit_session` (bara visning, appen skriver aldrig dit). Det är ett eget `<script data-app="playbook">` längst ner i filen som bygger bandet och sin egen CSS. **Koden är identisk i alla appar**: ändra den inte här för sig, utan i `svitband.js` i `trenchrox/handbollssviten` och kopiera till alla. Hem-knappen i sidomenyn är borttagen. Bandet döljs vid utskrift, i inbäddat läge (`?embed=1` i iframe), i visningsläget (`body.present`) och flyttar den utfällda menyn i ritytan under sig. Lagval i bandet finns inte än.
+
+## Ritytans uppställning och gemensamma regler (2.6)
+
+- **Verktygsraden är en rad** (`flex-wrap: nowrap`): meny, mönstrets namn (`#docName`, med "Osparat" när `draftDirty()` är sann), Läge, Bana, Ångra, Rensa, Play, Reset, Visning, Spara. Under 1300 px visas Ångra, Rensa, Reset och Visning som ikoner (`.tbtn.ico`) och "Löpväg med boll" som "Med boll". Lägg inte tillbaka fler knappar i raden utan att mäta på 1180 px.
+- **Högerlisten** (`#rail`) har Steg 1–7, Visa (Banor, Nummer) och Fart. Försvarsuppställningen (`#defSelect`) ligger i sidopanelen till vänster.
+- **Raden för vald bana** (`#pathBar`) ligger inuti verktygsraden och täcker den (`.toolbar.pathsel`), så att planen inte krymper.
+- **Ångra** (`snapshot()`) sparar brickor, banor och försvarsval. Rensa anropar `snapshot(true)`, som också sparar namn och koppling till banken, så att Rensa följt av Ångra inte ger en dubblett vid nästa Spara.
+- **Dialoger** (`openModal`, `modalKey`): fokus i första fältet, annars huvudknappen (Avbryt när huvudknappen tar bort något), Enter sparar, Esc stänger, Tab stannar i dialogen, fokus går tillbaka när den stängs. Tomt namn ger besked i rutan.
+- **Tangentbord på ritytan:** Ctrl/Cmd+Z ångrar, Delete/Backspace tar bort vald bricka eller bana, Esc avmarkerar, mellanslag spelar upp. Genvägarna gäller inte när man skriver i ett fält.
+- **Färger:** `--save`, `--accent`, `--blue` och `--goal` är planens och banornas färger och ändras inte för kontrastens skull. Text och knappytor använder `--save-ui`, `--save-txt`, `--accent-txt`, `--goal-txt` och `--on-goal`, som är valda för minst 4,5:1 i båda teman. Etiketter är minst 12 px, knappar i ritytan minst 44 px, och bollen har en osynlig träffyta (`R_BALL_HIT`).

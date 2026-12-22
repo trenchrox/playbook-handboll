@@ -24,8 +24,13 @@
     --line-2: rgba(255,255,255,0.14);
     --ink: #ffffff;
     --ink-dim: #98989f;
-    --ink-faint: #636366;
+    --ink-faint: #9a9aa0;      /* hjälptext: minst 4,5:1 mot kort och fält */
     --save: #30d158;           /* Apple green — Playbooks signaturfärg */
+    --save-ui: #30d158;        /* grön knappyta */
+    --save-txt: #30d158;       /* grön text */
+    --accent-txt: #ffd60a;     /* gul text */
+    --goal-txt: #ff6961;       /* röd text */
+    --on-goal: #2b0a13;        /* text mot röd knapp */
     --save-d: #0e3d1c;
     --on-save: #04231b;        /* text mot grön yta */
     --on-def: #0f0f0f;         /* text mot grå försvarsbricka */
@@ -54,9 +59,14 @@
     --line: rgba(0,0,0,0.10);
     --line-2: rgba(0,0,0,0.16);
     --ink: #1c1c1e;
-    --ink-dim: #6b6b72;
-    --ink-faint: #9a9aa0;
+    --ink-dim: #55555c;
+    --ink-faint: #606067;
     --save: #248a3d;
+    --save-ui: #1f7a35;        /* mörkare än planens gröna, så att vit text når 4,5:1 */
+    --save-txt: #1a6b2e;
+    --accent-txt: #7a5800;
+    --goal-txt: #b80012;
+    --on-goal: #ffffff;
     --save-d: #c8eed2;
     --on-save: #ffffff;
     --on-def: #ffffff;
@@ -108,9 +118,25 @@
   .navlink.active .ic { color: var(--save); }
   #resetAllBtn { color: var(--ink-faint); }
   #resetAllBtn .ic { color: var(--goal); opacity: 0.8; }
+  /* Hovring (bara där det finns en pekare som kan hovra) och synlig fokusram för tangentbord */
+  @media (hover: hover) {
+    .navlink:hover { background: var(--panel); color: var(--ink); }
+    .tbtn:not([disabled]):not(.on):hover { background: var(--panel-3); color: var(--ink); }
+    .tbtn.on:hover, .primary:hover, .presentbar .pbtn.main:hover { filter: brightness(1.1); }
+    .ghost:hover, .presentbar .pbtn:not(.main):not(.on):hover, .phasesteps button:not(.on):not([disabled]):hover { background: var(--panel-3); }
+    .chip:hover { background: var(--panel-3); cursor: grab; }
+    .pcard-acts button:hover { background: var(--panel-3); color: var(--ink); }
+    .pthumb:hover { cursor: pointer; filter: brightness(1.12); }
+    .help-card summary:hover { background: var(--panel-2); }
+    svg.court .tk:hover .tk-shape { stroke: var(--ink-dim); stroke-width: 0.1; }
+    svg.court .tk.sel:hover .tk-shape { stroke: var(--ink); stroke-width: 0.16; }
+  }
+  button:focus-visible, .chip:focus-visible, .pthumb:focus-visible, summary:focus-visible, label.ghost:focus-within,
+  select:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--ink); outline-offset: 2px; position: relative; z-index: 2; }
   #resetAllBtn:active { background: rgba(255,69,58,0.12); }
   nav .spacer { flex: 1; }
-  .app-version { text-align: center; font-size: 11px; color: var(--ink-faint); opacity: 0.5;
+  .app-version { text-align: center; font-size: 12px; color: var(--ink-faint);
     padding: 8px 0 2px; letter-spacing: 0.03em; }
   nav .ctx { font-size: 12px; color: var(--ink-faint); padding: 14px 15px 0; line-height: 1.6;
     border-top: 1px solid var(--line); }
@@ -145,19 +171,19 @@
 
   /* ---------- Knappar, fält ---------- */
   .primary {
-    background: var(--save); color: var(--on-save); font-weight: 700; font-size: 16px;
+    background: var(--save-ui); color: var(--on-save); font-weight: 700; font-size: 16px;
     padding: 14px 22px; border-radius: 0; transition: var(--tap);
   }
   .primary:active { transform: scale(0.96); filter: brightness(1.08); }
   .primary.block { width: 100%; padding: 17px; font-size: 17px; margin-top: 10px; }
-  .primary.danger-btn { background: var(--goal); color: #2b0a13; }
+  .primary.danger-btn { background: var(--goal); color: var(--on-goal); }
   .ghost {
     background: var(--panel-2); color: var(--ink); border: none;
     font-weight: 600; font-size: 16px; padding: 14px 20px; border-radius: 0; transition: var(--tap);
   }
   .ghost.block { width: 100%; margin-top: 10px; }
   .ghost:active { transform: scale(0.97); background: var(--panel-3); }
-  .danger { color: var(--goal); background: rgba(255,69,58,0.14); }
+  .danger { color: var(--goal-txt); background: rgba(255,69,58,0.14); }
   input, select, textarea {
     width: 100%; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line);
     border-radius: 0; padding: 14px 15px; font-size: 16px; margin-bottom: 13px; font-family: inherit;
@@ -183,7 +209,7 @@
   .card .meta { color: var(--ink-dim); font-size: 13px; margin-top: 4px; font-weight: 500; }
   .pill { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 0;
     background: var(--panel-2); color: var(--ink-dim); }
-  .pill.good { background: rgba(48,209,88,0.18); color: var(--save); }
+  .pill.good { background: rgba(48,209,88,0.18); color: var(--save-txt); }
   .tagchip { display: inline-block; background: var(--panel-2); color: var(--ink-dim);
     border: 1px solid var(--line); border-radius: 0; padding: 4px 11px; font-size: 12px; font-weight: 600; }
 
@@ -213,14 +239,27 @@
 
   /* ---------- Ritytan ---------- */
   .toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--panel);
-    border-bottom: 1px solid var(--line); flex-shrink: 0; flex-wrap: wrap; row-gap: 8px; }
+    border-bottom: 1px solid var(--line); flex-shrink: 0; flex-wrap: nowrap; position: relative; min-width: 0; }
+  .toolbar > * { flex-shrink: 0; }
+  /* Mönstrets namn står fast i verktygsraden, med "osparat" när ritytan skiljer sig från banken. */
+  .docname { display: inline-flex; align-items: center; gap: 8px; min-width: 60px; flex: 0 1 auto; overflow: hidden;
+    padding: 0 4px; user-select: text; -webkit-user-select: text; }
+  .docname .dn-name { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; min-width: 0; }
+  .docname .dn-name.untitled { color: var(--ink-dim); font-weight: 600; }
+  .docname .dn-flag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--accent-txt); border: 1px solid currentColor; padding: 2px 6px; flex-shrink: 0; }
+  body.embed .docname { display: none; }
+  body.embed .toolbar > .emb-title { flex: 0 1 auto; max-width: 320px; }
   .tpair { display: inline-flex; align-items: center; gap: 8px; }
   .toolbar .grp { display: flex; gap: 1px; background: var(--line); border: 1px solid var(--line); }
   .tbtn { background: var(--panel-2); color: var(--ink-dim); padding: 10px 11px; font-size: 13px;
-    font-weight: 700; transition: var(--tap); display: flex; align-items: center; gap: 6px; }
+    font-weight: 700; transition: var(--tap); display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; min-width: 44px; white-space: nowrap; }
+  .tbtn .short { display: none; }
   .tbtn svg { width: 16px; height: 16px; }
   .tbtn:active { transform: scale(0.96); }
-  .tbtn.on { background: var(--save); color: var(--on-save); }
+  .tbtn.on { background: var(--save-ui); color: var(--on-save); }
   .tbtn[data-ptype]::before { content: ''; width: 8px; height: 8px; flex-shrink: 0; }
   .tbtn[data-ptype="run"]::before { background: var(--save); }
   .tbtn[data-ptype="pass"]::before { background: var(--accent); }
@@ -233,26 +272,40 @@
   .tbtn.solo { border: 1px solid var(--line); }
   .tbtn.play.on { background: var(--accent); color: #1a1205; }
   .tbtn[disabled] { opacity: 0.4; }
-  .tlabel { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  .tlabel { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
     color: var(--ink-faint); }
   .toolbar .sep { flex: 1; }
   .toolbar select { width: auto; margin-bottom: 0; padding: 10px 11px; font-size: 13.5px; font-weight: 600; }
 
   .stage { flex: 1; display: flex; min-height: 0; }
   .stencil { width: 132px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--line);
-    padding: 14px 12px; overflow-y: auto; }
-  .stencil .sh { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 10px 12px; overflow-y: auto; }
+  .stencil .sh { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
     color: var(--ink-faint); margin: 0 0 9px; }
-  .stencil .sh + .sh, .stgrid + .sh { margin-top: 18px; }
+  .stencil .sh + .sh, .stgrid + .sh { margin-top: 12px; }
   .stgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .chip { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
     font-size: 14px; font-weight: 700; padding: 12px 4px; text-align: center; touch-action: none;
     transition: var(--tap); }
   .chip:active { transform: scale(0.94); }
-  .chip.att { border-color: var(--save-d); color: var(--save); }
-  .chip.def { border-color: var(--line-2); color: var(--def); }
-  .chip.ball { grid-column: 1/-1; color: var(--accent); border-color: rgba(255,214,10,0.35); }
-  .stencil .hint { font-size: 11px; color: var(--ink-faint); line-height: 1.5; margin-top: 16px; }
+  .chip.att { border-color: var(--save-d); color: var(--save-txt); }
+  .chip.def { border-color: var(--line-2); color: var(--ink-dim); }
+  .chip.ball { grid-column: 1/-1; color: var(--accent-txt); border-color: rgba(255,214,10,0.35); }
+  .stencil .hint { font-size: 12px; color: var(--ink-faint); line-height: 1.45; margin-top: 10px; }
+  .stencil select + .sh { margin-top: 12px; }
+  .stencil select { margin: 8px 0 0; padding: 11px 8px; font-size: 14px; font-weight: 600; min-height: 44px; }
+  /* Högerlisten: steg, visning och hastighet — det som inte ryms i verktygsraden utan att planen krymper. */
+  .rail { width: 92px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--line);
+    padding: 14px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .rail .sh { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--ink-faint); margin: 0 0 2px; }
+  .rail .sh + .rgrp, .rail .rgrp + .sh { margin-top: 0; }
+  .rail .rgrp { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line);
+    margin-bottom: 10px; }
+  .rail .tbtn { width: 100%; padding: 10px 4px; }
+  .rail #stepBtns .tbtn { font-size: 15px; }
+  body.present .rail { display: none; }
+  @media (max-height: 700px) { .rail #stepBtns { display: grid; grid-template-columns: 1fr 1fr; } }
 
   .courtwrap { flex: 1; display: flex; padding: 10px; min-width: 0; min-height: 0; }
   /* Planen fyller hela ritytan — ingen död yta runt om. */
@@ -285,8 +338,14 @@
   svg.court .live { stroke: var(--ink-dim); stroke-width: 0.13; fill: none; stroke-dasharray: 0.3 0.25; }
 
   /* markerad bana → åtgärdsrad */
-  .pathbar { display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: var(--panel-2);
-    border-bottom: 1px solid var(--line); flex-shrink: 0; font-size: 14px; }
+  /* Raden ligger ovanpå verktygsraden i stället för under den, så att planen inte krymper eller hoppar. */
+  .pathbar { display: flex; align-items: center; gap: 10px; padding: 0 14px; background: var(--panel-2);
+    position: absolute; inset: 0; z-index: 3; font-size: 14px; flex-wrap: nowrap; }
+  .pathbar > * { flex-shrink: 0; }
+  .pathbar .grp { display: flex; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .pathbar .pb-txt { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pathbar .sep { flex: 1 1 0; }
+  .toolbar.pathsel > :not(.pathbar) { visibility: hidden; }
   .pathbar .pb-txt { color: var(--ink-dim); font-weight: 600; }
   .pathbar .pb-txt b { color: var(--ink); }
 
@@ -310,7 +369,7 @@
     display: flex; align-items: center; gap: 9px; }
   .presentbar .pbtn svg { width: 20px; height: 20px; }
   .presentbar .pbtn:active { transform: scale(0.96); background: var(--panel-3); }
-  .presentbar .pbtn.main, .presentbar .pbtn.on { background: var(--save); color: var(--on-save);
+  .presentbar .pbtn.main, .presentbar .pbtn.on { background: var(--save-ui); color: var(--on-save);
     border-color: transparent; }
   .presentbar .pname { font-family:'Big Shoulders','Instrument Sans',sans-serif; font-size: 26px;
     font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
@@ -319,7 +378,7 @@
   .phasesteps { display: flex; gap: 1px; background: var(--line); border: 1px solid var(--line); }
   .phasesteps button { background: var(--panel-2); color: var(--ink-dim); padding: 16px 20px;
     font-size: 16px; font-weight: 700; transition: var(--tap); }
-  .phasesteps button.on { background: var(--save); color: var(--on-save); }
+  .phasesteps button.on { background: var(--save-ui); color: var(--on-save); }
   .phasesteps button[disabled] { opacity: 0.35; }
 
   /* ---------- Modal ---------- */
@@ -333,6 +392,12 @@
   .modal .mrow { display: flex; gap: 10px; margin-top: 8px; }
   .modal .mrow button { flex: 1; }
   .modal p.mtxt { color: var(--ink-dim); font-size: 14px; line-height: 1.55; margin: 0 0 18px; }
+  .modal .ferr { color: var(--goal-txt); font-size: 14px; font-weight: 600; margin: -6px 0 12px; }
+  .modal input.bad { border-color: var(--goal); }
+  .pcard-acts button { min-height: 44px; }
+  .lastexp { font-size: 14px; color: var(--ink-dim); margin: 14px 0 0; font-weight: 500; user-select: text; -webkit-user-select: text; }
+  .lastexp b { color: var(--ink); }
+  svg.court .tk-hit { fill: transparent; stroke: none; pointer-events: all; }
 
   /* ---------- Toast ---------- */
   body.present .toast { bottom: 116px; }
@@ -362,6 +427,8 @@
   body.drawfull nav { position: fixed; left: 0; top: 0; z-index: 46;
     transform: translateX(-100%); transition: transform .18s ease; }
   body.drawfull.navopen nav { transform: none; }
+  /* den undanskjutna menyn ska inte ta emot Tab */
+  body.drawfull:not(.navopen):not(.embed) nav { visibility: hidden; transition: transform .18s ease, visibility 0s .18s; }
   body.drawfull .menubtn { display: none; }
   body.harband.drawfull nav { top: 44px; height: calc(100vh - 44px); }
   body.present #svitband { display: none; }
@@ -373,6 +440,10 @@
   /* Under 1300 px räcker knapparnas egna namn och färgprickar — etiketterna tar plats. */
   @media (max-width: 1300px) {
     .toolbar .tpair.opt > .tlabel { display: none; }
+    .tbtn .long { display: none; }
+    .tbtn .short { display: inline; }
+    .tbtn.ico .tx { display: none; }
+    .pathbar .tlabel { display: none; }
   }
 
   /* ---------- Smala skärmar ---------- */
@@ -411,11 +482,12 @@
 
 <!-- ============ RITA ============ -->
 <div class="view draw on" id="vDraw">
-  <div class="toolbar">
+  <div class="toolbar" id="toolbar">
     <button class="tbtn solo emb-only" id="embCancel">Avbryt</button>
     <span class="emb-only emb-title" id="embTitle"></span>
     <button class="tbtn solo emb-only done" id="embDone"><span data-svg="save"></span>Klar</button>
     <button class="tbtn solo" id="navBtn" aria-label="Visa menyn"><span data-svg="menu"></span></button>
+    <span class="docname" id="docName" aria-live="polite"><span class="dn-name" id="docNameTxt"></span><span class="dn-flag hidden" id="docFlag">Osparat</span></span>
     <span class="tpair opt"><span class="tlabel">Läge</span>
       <span class="grp">
         <button class="tbtn on" data-mode="move"><span data-svg="hand"></span>Flytta</button>
@@ -425,42 +497,26 @@
       <span class="grp">
         <button class="tbtn on" data-ptype="run">Löpväg</button>
         <button class="tbtn" data-ptype="pass">Passning</button>
-        <button class="tbtn" data-ptype="dribble">Löpväg med boll</button>
+        <button class="tbtn" data-ptype="dribble" title="Löpväg med boll"><span class="long">Löpväg med boll</span><span class="short">Med boll</span></button>
         <button class="tbtn" data-ptype="shot">Skott</button>
       </span></span>
-    <span class="tpair"><span class="tlabel">Steg</span>
-      <span class="grp" id="stepBtns"></span></span>
-    <span class="tpair opt"><span class="tlabel">Försvar</span>
-    <select id="defSelect">
-      <option value="none">Inget</option>
-      <option value="6-0">6-0</option>
-      <option value="5-1">5-1</option>
-      <option value="3-2-1">3-2-1</option>
-      <option value="3-3">3-3</option>
-    </select></span>
-    <button class="tbtn solo" id="undoBtn"><span data-svg="undo"></span>Ångra</button>
-    <button class="tbtn solo" id="clearBtn"><span data-svg="trash"></span>Rensa</button>
-    <span class="tpair opt"><span class="tlabel">Visa</span>
-      <span class="grp">
-        <button class="tbtn on" id="tglPaths">Banor</button>
-        <button class="tbtn on" id="tglNums">Nummer</button>
-      </span></span>
+    <button class="tbtn solo ico" id="undoBtn" title="Ångra (Ctrl+Z)" aria-label="Ångra"><span data-svg="undo"></span><span class="tx">Ångra</span></button>
+    <button class="tbtn solo ico" id="clearBtn" title="Rensa ritytan" aria-label="Rensa ritytan"><span data-svg="trash"></span><span class="tx">Rensa</span></button>
     <span class="sep"></span>
-    <button class="tbtn solo play" id="playBtn"><span data-svg="play"></span>Play</button>
-    <button class="tbtn solo" id="resetBtn"><span data-svg="reset"></span>Reset</button>
-    <button class="tbtn solo" id="speedBtn" title="Uppspelningshastighet">Normal</button>
-    <button class="tbtn solo" id="presentBtn"><span data-svg="present"></span>Visning</button>
+    <button class="tbtn solo play" id="playBtn" title="Spela upp (mellanslag)"><span data-svg="play"></span>Play</button>
+    <button class="tbtn solo ico" id="resetBtn" title="Reset: tillbaka till början" aria-label="Reset"><span data-svg="reset"></span><span class="tx">Reset</span></button>
+    <button class="tbtn solo ico" id="presentBtn" title="Visningsläge" aria-label="Visningsläge"><span data-svg="present"></span><span class="tx">Visning</span></button>
     <button class="tbtn solo" id="saveBtn"><span data-svg="save"></span>Spara</button>
-  </div>
 
-  <div class="pathbar hidden" id="pathBar">
-    <span class="pb-txt" id="pathBarTxt"></span>
-    <span class="tpair"><span class="tlabel">Flytta till steg</span>
-      <span class="grp" id="pathStepBtns"></span></span>
-    <button class="tbtn solo" id="pathRedraw"><span data-svg="pen"></span>Rita om</button>
-    <button class="tbtn solo danger" id="pathDelete"><span data-svg="trash"></span>Radera bana</button>
-    <span class="sep"></span>
-    <button class="tbtn solo" id="pathClose">Stäng</button>
+    <div class="pathbar hidden" id="pathBar">
+      <span class="pb-txt" id="pathBarTxt"></span>
+      <span class="tpair"><span class="tlabel">Flytta till steg</span>
+        <span class="grp" id="pathStepBtns"></span></span>
+      <button class="tbtn solo" id="pathRedraw"><span data-svg="pen"></span>Rita om</button>
+      <button class="tbtn solo danger" id="pathDelete" title="Radera banan (Delete)"><span data-svg="trash"></span>Radera bana</button>
+      <span class="sep"></span>
+      <button class="tbtn solo" id="pathClose" title="Stäng (Esc)">Stäng</button>
+    </div>
   </div>
 
   <div class="stage">
@@ -469,10 +525,16 @@
       <div class="stgrid" id="stAtt"></div>
       <p class="sh">Försvar</p>
       <div class="stgrid" id="stDef"></div>
+      <select id="defSelect" aria-label="Försvarsuppställning" title="Ställer ut sex försvarare och målvakt">
+        <option value="none">Inget</option>
+        <option value="6-0">6-0</option>
+        <option value="5-1">5-1</option>
+        <option value="3-2-1">3-2-1</option>
+        <option value="3-3">3-3</option>
+      </select>
       <p class="sh">Boll</p>
-      <div class="stgrid"><div class="chip ball" data-new="ball">Boll</div></div>
-      <p class="hint">Tryck på en bricka för att ställa ut den på sin plats, eller dra ut den dit du
-        vill. Dra den av planen för att ta bort den.</p>
+      <div class="stgrid"><div class="chip ball" data-new="ball" role="button" tabindex="0" aria-label="Ställ ut bollen">Boll</div></div>
+      <p class="hint">Tryck eller dra ut en bricka. Dra den av planen för att ta bort den.</p>
     </div>
     <div class="courtwrap">
       <svg class="court" id="court" viewBox="-0.7 -0.7 21.4 22.4" preserveAspectRatio="xMidYMid meet">
@@ -491,6 +553,19 @@
         <g id="gLive"></g>
         <g id="gTokens"></g>
       </svg>
+    </div>
+    <div class="rail" id="rail">
+      <p class="sh">Steg</p>
+      <div class="rgrp" id="stepBtns"></div>
+      <p class="sh">Visa</p>
+      <div class="rgrp">
+        <button class="tbtn on" id="tglPaths" title="Visa eller dölj banorna">Banor</button>
+        <button class="tbtn on" id="tglNums" title="Visa eller dölj försvararnas nummer">Nummer</button>
+      </div>
+      <p class="sh">Fart</p>
+      <div class="rgrp">
+        <button class="tbtn" id="speedBtn" title="Uppspelningshastighet">Normal</button>
+      </div>
     </div>
   </div>
 
@@ -555,8 +630,9 @@
     <p class="sub" style="margin:0 0 16px">Hela banken som en JSON-fil. Playbook innehåller ingen
       personinformation — brickor märks med position eller nummer — så filen är fri att dela med medtränare.</p>
     <button class="ghost block" id="expBtn">⬇ Exportera bank (JSON)</button>
-    <label class="ghost block" id="impLabel" style="display:block;text-align:center;cursor:pointer">
+    <label class="ghost block" id="impLabel" role="button" tabindex="0" style="display:block;text-align:center;cursor:pointer">
       ⬆ Importera bank<input id="impFile" type="file" accept="application/json,.json" style="display:none"></label>
+    <p class="lastexp" id="lastExp"></p>
   </div>
 
   <h3 class="blk">Så funkar det</h3>
@@ -569,7 +645,7 @@
           dit du vill: <b>anfallare</b> (grönt, märkta med position), <b>försvarare</b> (grått, numrerade
           1–6 från vänster plus MV målvakt) och <b>bollen</b> (gul). Dra en bricka av planen för att ta
           bort den.</li>
-        <li>Välj en <b>försvarsuppställning</b> i verktygsraden — sex försvarare plus målvakt ställs ut på
+        <li>Välj en <b>försvarsuppställning</b> i sidopanelen till vänster — sex försvarare plus målvakt ställs ut på
           en gång, och varje bricka är fritt flyttbar efteråt.</li>
         <li>Byt till läget <b>Bana</b> och dra med fingret från en bricka: linjen du drar blir brickans väg,
           och brickan följer med fingret medan du ritar. Fyra sorter, var och en med sin färg:
@@ -580,10 +656,13 @@
           den som står vid passningens slutpunkt, så nästa steg börjar hos mottagaren — är mottagaren i rörelse
           möter bollen hen där hen hamnar och följer med vidare. Ett <b>skott</b>
           lämnar bollen där den tog vägen — ingen plockar upp den.</li>
-        <li><b>Visa</b> stänger av banorna eller försvararnas nummer när planen blir för full — brickorna
+        <li><b>Visa</b> (till höger om planen, under stegen) stänger av banorna eller försvararnas nummer när planen blir för full — brickorna
           går att flytta som vanligt, och Play spelar upp mönstret även med banorna avstängda.</li>
         <li>Tryck på en ritad bana för att radera, rita om den eller flytta den till ett annat steg.
           <b>Ångra</b> tar tillbaka de senaste ändringarna.</li>
+        <li>Verktygsraden visar mönstrets namn, och <b>Osparat</b> när ritytan har ändringar som inte ligger i banken.</li>
+        <li>Med tangentbord: <b>Ctrl+Z</b> ångrar, <b>Delete</b> tar bort vald bricka eller bana, <b>Esc</b> avmarkerar,
+          <b>mellanslag</b> spelar upp och <b>Enter</b> sparar i spara-rutan.</li>
       </ul>
     </div>
   </details>
@@ -628,7 +707,7 @@
    Fristående, offline, IndexedDB. Del av Handbollssviten.
    ============================================================ */
 
-const APP_VERSION = '2.5';   // enda stället att ändra versionen på (visas i menyn och styr service workerns cache)
+const APP_VERSION = '2.6';   // enda stället att ändra versionen på (visas i menyn och styr service workerns cache)
 
 /* ---------- Ikoner ---------- */
 const SVG = {
@@ -673,6 +752,7 @@ function toast(msg){
 
 /* ---------- IndexedDB ---------- */
 const IDB_NAME='handball_playbook', IDB_STORE='kv', IDB_KEY='root';
+const BACKUP_KEY='handball_playbook.backup';   // localStorage: tid (ms) för senaste export av banken
 let _idb=null;
 function idbOpen(){
   return new Promise((resolve,reject)=>{
@@ -843,7 +923,7 @@ const FORMATIONS={
 };
 
 /* ---------- Brickor: mått ---------- */
-const R_ATT=0.62, R_DEF=0.62, R_BALL=0.26;
+const R_ATT=0.62, R_DEF=0.62, R_BALL=0.26, R_BALL_HIT=0.5;
 const BALL_OFF={x:0.78,y:0.6};
 let presentMode=false;
 function tScale(){ return presentMode ? 1.32 : 1; }
@@ -1003,7 +1083,8 @@ function renderTokens(){
       lbl=(t.label && root.settings.showDefNums)
         ? `<text class="tk-lbl def" font-size="${(fs*s).toFixed(3)}">${esc(t.label)}</text>` : '';
     } else {
-      shape=`<circle class="tk-shape" r="${(R_BALL*s).toFixed(3)}" fill="var(--accent)"/>`;
+      // osynlig träffyta runt bollen (44 px på iPad) — själva bollen ritas som förut
+      shape=`<circle class="tk-hit" r="${(R_BALL_HIT*s).toFixed(3)}"/><circle class="tk-shape" r="${(R_BALL*s).toFixed(3)}" fill="var(--accent)"/>`;
     }
     return `<g class="tk${sel}" data-id="${t.id}" transform="translate(${p.x.toFixed(3)},${p.y.toFixed(3)})">${shape}${lbl}</g>`;
   }).join('');
@@ -1070,8 +1151,13 @@ function renderAll(){ applyViewBox(); renderPaths(); renderTokens(); updateNavCt
 
 /* ---------- Ångra ---------- */
 const undoStack=[];
-function snapshot(){
-  undoStack.push(JSON.stringify({tokens:draft.tokens, paths:draft.paths}));
+/* Ett ångra-steg håller brickor, banor och försvarsval. Rensa lägger dessutom med mönstrets namn och
+   koppling till banken (meta), så att Ångra efter Rensa ger tillbaka samma mönster och inte en dubblett. */
+function snapshot(withMeta){
+  const o={tokens:draft.tokens, paths:draft.paths, defense:draft.defense};
+  if(withMeta) o.meta={ id:draft.id, name:draft.name, category:draft.category, note:draft.note,
+    created:draft.created, updated:draft.updated };
+  undoStack.push(JSON.stringify(o));
   if(undoStack.length>40) undoStack.shift();
   syncUndoBtn();
 }
@@ -1080,6 +1166,8 @@ function undo(){
   if(!s){ toast('Inget att ångra'); return; }
   const o=JSON.parse(s);
   draft.tokens=o.tokens; draft.paths=o.paths;
+  if(DEFS.indexOf(o.defense)>=0){ draft.defense=o.defense; document.getElementById('defSelect').value=o.defense; }
+  if(o.meta) Object.assign(draft, o.meta);
   selectedToken=null; selectPath(null);
   renderAll(); persist(); syncUndoBtn();
 }
@@ -1397,17 +1485,17 @@ function placeAtHome(kind, label){
 /* ---------- Markerad bana ---------- */
 function selectPath(id){
   selectedPath=id;
-  const bar=document.getElementById('pathBar');
-  if(!id){ bar.classList.add('hidden'); renderPaths(); return; }
+  const bar=document.getElementById('pathBar'), tb=document.getElementById('toolbar');
+  if(!id){ bar.classList.add('hidden'); tb.classList.remove('pathsel'); renderPaths(); return; }
   const p=draft.paths.find(q=>q.id===id);
-  if(!p){ bar.classList.add('hidden'); return; }
+  if(!p){ selectedPath=null; bar.classList.add('hidden'); tb.classList.remove('pathsel'); return; }
   const t=tokenById(p.tokenId);
   const who = t ? (t.kind==='def' ? ('försvarare '+(t.label||'')).trim() : (t.label||'anfallare')) : 'bricka';
   document.getElementById('pathBarTxt').innerHTML=
     `<b>${PTYPE_LABEL[p.type]}</b> för ${esc(who)} · steg ${p.step}`;
   document.querySelectorAll('[data-pathstep]').forEach(b=>
     b.classList.toggle('on', +b.dataset.pathstep===p.step));
-  bar.classList.remove('hidden');
+  bar.classList.remove('hidden'); tb.classList.add('pathsel');
   renderPaths();
 }
 document.getElementById('pathDelete').onclick=()=>{
@@ -1447,7 +1535,7 @@ function buildStepButtons(){
   g.innerHTML='';
   for(let i=1;i<=MAX_STEPS;i++){
     const b=document.createElement('button');
-    b.className='tbtn'+(i===1?' on':''); b.dataset.step=i; b.textContent=i;
+    b.className='tbtn'+(i===1?' on':''); b.dataset.step=i; b.textContent=i; b.setAttribute('aria-label','Steg '+i);
     b.onclick=()=>setStep(i);
     g.appendChild(b);
   }
@@ -1455,7 +1543,7 @@ function buildStepButtons(){
   pg.innerHTML='';
   for(let i=1;i<=MAX_STEPS;i++){
     const b=document.createElement('button');
-    b.className='tbtn'; b.dataset.pathstep=i; b.textContent=i;
+    b.className='tbtn'; b.dataset.pathstep=i; b.textContent=i; b.setAttribute('aria-label','Flytta till steg '+i);
     b.onclick=()=>{
       const p=draft.paths.find(q=>q.id===selectedPath); if(!p) return;
       snapshot(); p.step=i; renderAll(); persist(); selectPath(p.id);
@@ -1471,7 +1559,7 @@ document.getElementById('clearBtn').onclick=()=>{
   if(!draft.tokens.length && !draft.paths.length){ toast('Ritytan är redan tom'); return; }
   confirmModal('Rensa ritytan?','Brickor och banor tas bort. Sparade mönster i banken påverkas inte.',
     'Rensa', ()=>{
-      snapshot();
+      snapshot(true);
       draft=Object.assign(freshDraft(),{ defense:'none' });
       document.getElementById('defSelect').value='none';
       selectedToken=null; selectPath(null);
@@ -1649,21 +1737,102 @@ function buildPresentSteps(){
     };
   });
 }
+function modalOpen(){ return !!document.querySelector('#modalHost .modal'); }
+function typingIn(el){
+  return !!el && (el.tagName==='INPUT' || el.tagName==='TEXTAREA' || el.tagName==='SELECT' || el.isContentEditable);
+}
+function deleteSelection(){
+  if(selectedPath){ document.getElementById('pathDelete').onclick(); return true; }
+  const t=selectedToken && tokenById(selectedToken);
+  if(!t) return false;
+  snapshot(); removeToken(t.id); renderAll(); persist();
+  toast((t.kind==='ball'?'Bollen':(t.label||'Brickan'))+' borttagen');
+  return true;
+}
 document.addEventListener('keydown', e=>{
-  if(e.key==='Escape'){ if(presentMode) setPresent(false); else closeModal(); }
-  if(e.key===' ' && presentMode){ e.preventDefault(); play(); }
+  const open=modalOpen();
+  if(e.key==='Escape'){
+    if(open){ closeModal(); return; }
+    if(presentMode){ setPresent(false); return; }
+    if(document.body.classList.contains('navopen')){ document.body.classList.remove('navopen'); return; }
+    if(drag){ drag=null; gLive.innerHTML=''; renderAll(); return; }
+    if(selectedPath || selectedToken){ selectedToken=null; selectPath(null); renderTokens(); }
+    return;
+  }
+  if(open){ modalKey(e); return; }
+  if(e.key===' ' && presentMode){ e.preventDefault(); play(); return; }
+  // genvägarna gäller ritytan, och aldrig när man skriver i ett fält
+  if(presentMode || typingIn(e.target) || !document.getElementById('vDraw').classList.contains('on')) return;
+  if((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && (e.key==='z'||e.key==='Z')){
+    e.preventDefault(); if(!anim.running) undo(); return;
+  }
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='Delete' || e.key==='Backspace'){
+    if(!anim.running && deleteSelection()) e.preventDefault();
+    return;
+  }
+  if(e.key===' ' && !(e.target.closest && e.target.closest('button,[role="button"],summary,a'))){ e.preventDefault(); play(); }
+});
+/* Enter och mellanslag på brickorna i sidopanelen ställer ut brickan på sin plats. */
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const el=e.target;
+  if(!el || !el.classList) return;
+  if(el.classList.contains('chip') && !anim.running && !modalOpen()){
+    e.preventDefault();
+    const kind=el.dataset.new;
+    placeAtHome(kind==='attnum'?'att':kind, kind==='attnum'?nextAttNumber():(el.dataset.label||''));
+  } else if(el.classList.contains('pthumb') || el.id==='impLabel'){ e.preventDefault(); el.click(); }
 });
 
 /* ---------- Modaler ---------- */
-function closeModal(){ afterSave=null; document.getElementById('modalHost').innerHTML=''; }
+/* Gemensam regel för dialoger: fokus i första fältet (annars huvudknappen), Enter sparar, Esc stänger,
+   Tab stannar i dialogen, och fokus går tillbaka dit det var när dialogen stängs. */
+let modalReturn=null;
+function closeModal(){
+  afterSave=null;
+  const had=modalOpen();
+  document.getElementById('modalHost').innerHTML='';
+  const r=modalReturn; modalReturn=null;
+  if(had && r && document.contains(r) && r.offsetParent!==null){ try { r.focus(); } catch(e){} }
+}
 function openModal(html){
   const host=document.getElementById('modalHost');
-  host.innerHTML=`<div class="scrim" id="scrim"><div class="modal">${html}</div></div>`;
+  if(!modalOpen()) modalReturn=document.activeElement;
+  host.innerHTML=`<div class="scrim" id="scrim"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" tabindex="-1">${html}</div></div>`;
   host.querySelector('#scrim').addEventListener('pointerdown', e=>{
     if(e.target.id==='scrim') closeModal();
   });
   paintIcons(host);
-  return host.querySelector('.modal');
+  const m=host.querySelector('.modal');
+  const h=m.querySelector('h3'); if(h) h.id='mTitle';
+  setTimeout(()=>{
+    if(!document.contains(m) || m.contains(document.activeElement) && document.activeElement!==m) return;
+    // i en ruta som tar bort något hamnar fokus på Avbryt, så att Enter inte raderar av misstag
+    const f=m.querySelector('input:not([type=file]),select,textarea') || m.querySelector('.primary:not(.danger-btn)') || m.querySelector('#cAbort,#iAbort') || m.querySelector('button') || m;
+    f.focus();
+  },30);
+  return m;
+}
+function modalKey(e){
+  const m=document.querySelector('#modalHost .modal');
+  if(!m) return;
+  if(e.key==='Tab'){
+    const f=[...m.querySelectorAll('button,input:not([type=file]),select,textarea')].filter(x=>!x.disabled && x.offsetParent!==null);
+    if(!f.length){ e.preventDefault(); return; }
+    const first=f[0], last=f[f.length-1], a=document.activeElement;
+    if(!m.contains(a)){ e.preventDefault(); first.focus(); }
+    else if(e.shiftKey && a===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && a===last){ e.preventDefault(); first.focus(); }
+    return;
+  }
+  if(e.key==='Enter'){
+    const a=document.activeElement, tag=a&&a.tagName;
+    if(tag==='BUTTON') return;                                  // knappen i fokus sköter sig själv
+    if(tag==='TEXTAREA' && !(e.ctrlKey||e.metaKey)) return;     // ny rad i anteckningen
+    const ok=m.querySelector('.primary:not(.danger-btn)');
+    if(ok){ e.preventDefault(); ok.click(); }
+  }
 }
 function confirmModal(title,text,okLabel,onOk,danger){
   const m=openModal(`<h3>${esc(title)}</h3><p class="mtxt">${esc(text)}</p>
@@ -1705,12 +1874,11 @@ function guardDraft(go){
   const m=openModal(`<h3>Osparade ändringar</h3>
     <p class="mtxt">${esc(nm)} har ändringar som inte är sparade i banken. De försvinner om du går vidare utan att spara.</p>
     <button class="primary block" id="gSave">Spara först</button>
-    <button class="ghost block" id="gDrop" style="color:var(--goal)">Kasta ändringarna</button>
+    <button class="ghost block" id="gDrop" style="color:var(--goal-txt)">Kasta ändringarna</button>
     <button class="ghost block" id="gAbort">Avbryt</button>`);
   m.querySelector('#gAbort').onclick=closeModal;
   m.querySelector('#gDrop').onclick=()=>{ closeModal(); go(); };
   m.querySelector('#gSave').onclick=()=>{ closeModal(); openSaveModal(go); };
-  setTimeout(()=>{ const b=m.querySelector('#gSave'); if(b) b.focus(); },50);
 }
 
 /* ---------- Spara ---------- */
@@ -1729,7 +1897,10 @@ function openSaveModal(after){
     <button class="primary" id="sOk">Spara</button></div>
     ${editing?'<button class="ghost block" id="sNew">Spara som nytt mönster</button>':''}`);
   const nameEl=m.querySelector('#sName');
-  setTimeout(()=>nameEl.focus(),50);
+  nameEl.setAttribute('aria-label','Namn');
+  nameEl.insertAdjacentHTML('afterend','<p class="ferr hidden" id="sErr" role="alert">Skriv ett namn på mönstret.</p>');
+  nameEl.addEventListener('input',()=>{ nameEl.classList.remove('bad'); m.querySelector('#sErr').classList.add('hidden'); });
+  setTimeout(()=>{ if(document.contains(nameEl)){ nameEl.focus(); nameEl.select(); } },50);
   m.querySelector('#sAbort').onclick=closeModal;
   m.querySelector('#sOk').onclick=()=>doSave(false,m);
   if(editing) m.querySelector('#sNew').onclick=()=>doSave(true,m);
@@ -1737,7 +1908,10 @@ function openSaveModal(after){
 }
 function doSave(asNew,m){
   const name=m.querySelector('#sName').value.trim();
-  if(!name){ toast('Mönstret behöver ett namn'); m.querySelector('#sName').focus(); return; }
+  if(!name){
+    const n=m.querySelector('#sName'); n.classList.add('bad'); n.setAttribute('aria-invalid','true');
+    m.querySelector('#sErr').classList.remove('hidden'); n.focus(); return;
+  }
   draft.name=name;
   draft.category=m.querySelector('#sCat').value;
   draft.note=m.querySelector('#sNote').value.trim();
@@ -1805,7 +1979,7 @@ function renderBank(){
     grid.innerHTML=list.map(p=>{
       const nPaths=p.paths.length, nSteps=new Set(p.paths.map(x=>x.step)).size;
       return `<div class="card pcard">
-        <div class="pthumb" data-open="${p.id}">${thumbSVG(p)}</div>
+        <div class="pthumb" data-open="${p.id}" role="button" tabindex="0" aria-label="Öppna ${esc(p.name||'Namnlöst')}">${thumbSVG(p)}</div>
         <div class="pcard-body">
           <div class="title">${esc(p.name||'Namnlöst')}</div>
           <div class="pcard-meta">
@@ -1912,6 +2086,7 @@ function renderTrash(){
 
 /* ---------- Export / import ---------- */
 function exportBank(){
+  if(EMBED) return;
   if(!root.patterns.length){ toast('Banken är tom'); return; }
   const data={ app:'handboll-playbook', version:2, exported:new Date().toISOString(),
     patterns:root.patterns };
@@ -1921,7 +2096,21 @@ function exportBank(){
   a.download='playbook-bank-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  try { localStorage.setItem(BACKUP_KEY, String(Date.now())); } catch(e){}
+  renderLastExport();
   toast('Bank exporterad');
+}
+/* När banken senast exporterades från den här webbläsaren. Ligger i localStorage (inte i banken), så att
+   en importerad bank inte tar med sig ett gammalt datum. Inbäddat läge når aldrig hit. */
+function renderLastExport(){
+  const el=document.getElementById('lastExp');
+  if(!el) return;
+  let t=0;
+  try { t=Number(localStorage.getItem(BACKUP_KEY))||0; } catch(e){}
+  const d=t ? new Date(t) : null;
+  el.innerHTML='Senast exporterad: <b>'+(d && !isNaN(d)
+    ? esc(d.toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'})+' kl. '+d.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}))
+    : 'Aldrig')+'</b>';
 }
 function importBank(file){
   const fr=new FileReader();
@@ -1970,8 +2159,9 @@ document.getElementById('resetAllBtn2').onclick=()=>{
   confirmModal('Nollställ allt?','Alla sparade mönster och inställningar i den här webbläsaren tas bort. Exportera en backup först.','Nollställ',()=>{
     idbClear().catch(()=>{}).then(()=>{
       root=freshRoot(); draft=freshDraft();
+      try { localStorage.removeItem(BACKUP_KEY); } catch(e){}
       undoStack.length=0; syncUndoBtn();
-      applySettingsToUI(); renderAll(); renderBank();
+      applySettingsToUI(); renderAll(); renderBank(); renderLastExport();
       persist(); toast('Allt nollställt');
     });
   }, true);
@@ -2010,7 +2200,17 @@ document.querySelector('main').addEventListener('pointerdown', e=>{
     e.stopPropagation(); e.preventDefault();
   }
 }, true);
+function updateDocName(){
+  const el=document.getElementById('docNameTxt');
+  if(!el) return;
+  const named=!!(draft.id && draft.name);
+  el.textContent = named ? draft.name : 'Nytt mönster';
+  el.title = named ? draft.name : 'Mönstret är inte sparat i banken än';
+  el.classList.toggle('untitled', !named);
+  document.getElementById('docFlag').classList.toggle('hidden', !draftDirty());
+}
 function updateNavCtx(){
+  updateDocName();
   const n=root.patterns.length;
   const t=draft.tokens.length, p=draft.paths.length;
   document.getElementById('navCtx').innerHTML=
@@ -2020,10 +2220,10 @@ function updateNavCtx(){
 /* ---------- Sidopanelens brickor ---------- */
 function buildStencil(){
   document.getElementById('stAtt').innerHTML=
-    ATT_POS.map(p=>`<div class="chip att" data-new="att" data-label="${p}">${p}</div>`).join('')
-    +`<div class="chip att" data-new="attnum" data-label="">Nr</div>`;
+    ATT_POS.map(p=>`<div class="chip att" data-new="att" data-label="${p}" role="button" tabindex="0" aria-label="Ställ ut anfallare ${p}">${p}</div>`).join('')
+    +`<div class="chip att" data-new="attnum" data-label="" role="button" tabindex="0" aria-label="Ställ ut numrerad anfallare">Nr</div>`;
   document.getElementById('stDef').innerHTML=
-    DEF_POS.map(p=>`<div class="chip def" data-new="def" data-label="${p}">${p}</div>`).join('');
+    DEF_POS.map(p=>`<div class="chip def" data-new="def" data-label="${p}" role="button" tabindex="0" aria-label="Ställ ut försvarare ${p}">${p}</div>`).join('');
 }
 
 /* ---------- Start ---------- */
@@ -2057,6 +2257,7 @@ async function boot(){
   document.body.classList.add('drawfull');   // startvyn är ritytan
   syncUndoBtn();
   renderAll(); renderBank();
+  if(!EMBED) renderLastExport();
   setPlayUI(false);
   if(EMBED) embedStart();
 }
