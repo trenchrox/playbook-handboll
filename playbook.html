@@ -628,7 +628,7 @@
    Fristående, offline, IndexedDB. Del av Handbollssviten.
    ============================================================ */
 
-const APP_VERSION = '2.4';   // enda stället att ändra versionen på (visas i menyn och styr service workerns cache)
+const APP_VERSION = '2.5';   // enda stället att ändra versionen på (visas i menyn och styr service workerns cache)
 
 /* ---------- Ikoner ---------- */
 const SVG = {
@@ -1655,7 +1655,7 @@ document.addEventListener('keydown', e=>{
 });
 
 /* ---------- Modaler ---------- */
-function closeModal(){ document.getElementById('modalHost').innerHTML=''; }
+function closeModal(){ afterSave=null; document.getElementById('modalHost').innerHTML=''; }
 function openModal(html){
   const host=document.getElementById('modalHost');
   host.innerHTML=`<div class="scrim" id="scrim"><div class="modal">${html}</div></div>`;
@@ -1673,8 +1673,49 @@ function confirmModal(title,text,okLabel,onOk,danger){
   m.querySelector('#cOk').onclick=()=>{ closeModal(); onOk(); };
 }
 
+/* ---------- Osparat utkast ----------
+   Räknas fram, sparas inte: utkastet jämförs med sitt mönster i banken, eller, för ett nytt
+   utkast, med den uppställning det startade med. Därför överlever det en omladdning. */
+function contentSig(p, defOnly){
+  const idx={}; p.tokens.forEach((t,i)=>{ idx[t.id]=i; });
+  const r=v=>Math.round(v*100)/100;
+  return JSON.stringify({ d:defOnly?'':(p.defense||'none'),
+    t:p.tokens.map(t=>[t.kind,t.label||'',r(t.x),r(t.y),t.attachedTo&&idx[t.attachedTo]!=null?idx[t.attachedTo]:-1]),
+    p:p.paths.map(q=>[idx[q.tokenId],q.step,q.type,q.pts.map(a=>[r(a[0]),r(a[1])])]) });
+}
+function formationSig(key){
+  const pts=FORMATIONS[key];
+  if(!pts) return null;
+  const toks=pts.map(([x,y,lbl])=>({id:'',kind:'def',label:lbl||'',x:clamp(x,0.3,C.W-0.3),y:clamp(y,-0.7,C.yCenter-0.3),attachedTo:null}));
+  toks.push({id:'',kind:'def',label:'MV',x:clamp(DEF_GK[0],0.3,C.W-0.3),y:clamp(DEF_GK[1],-0.7,C.yCenter-0.3),attachedTo:null});
+  return contentSig({tokens:toks,paths:[]}, true);
+}
+function draftDirty(){
+  if(EMBED) return false;
+  if(!draft.tokens.length && !draft.paths.length) return false;
+  const saved=draft.id ? root.patterns.find(p=>p.id===draft.id) : null;
+  if(saved) return contentSig(draft)!==contentSig(saved);
+  if(draft.paths.length) return true;
+  return contentSig(draft,true)!==formationSig(draft.defense);   // bara den orörda uppställningen = inget att förlora
+}
+/* Kör go() direkt om inget är osparat, annars fråga: spara först, kasta eller avbryt. */
+function guardDraft(go){
+  if(!draftDirty()){ go(); return; }
+  const nm=draft.id && draft.name ? '"'+draft.name+'"' : 'Mönstret på ritytan';
+  const m=openModal(`<h3>Osparade ändringar</h3>
+    <p class="mtxt">${esc(nm)} har ändringar som inte är sparade i banken. De försvinner om du går vidare utan att spara.</p>
+    <button class="primary block" id="gSave">Spara först</button>
+    <button class="ghost block" id="gDrop" style="color:var(--goal)">Kasta ändringarna</button>
+    <button class="ghost block" id="gAbort">Avbryt</button>`);
+  m.querySelector('#gAbort').onclick=closeModal;
+  m.querySelector('#gDrop').onclick=()=>{ closeModal(); go(); };
+  m.querySelector('#gSave').onclick=()=>{ closeModal(); openSaveModal(go); };
+  setTimeout(()=>{ const b=m.querySelector('#gSave'); if(b) b.focus(); },50);
+}
+
 /* ---------- Spara ---------- */
-function openSaveModal(){
+let afterSave=null;   // körs efter lyckad sparning (sätts av guardDraft), nollas när dialogen stängs
+function openSaveModal(after){
   if(!draft.tokens.length){ toast('Sätt ut brickor först'); return; }
   const editing=!!draft.id;
   const m=openModal(`<h3>${editing?'Spara ändringar':'Spara spelmönster'}</h3>
@@ -1692,6 +1733,7 @@ function openSaveModal(){
   m.querySelector('#sAbort').onclick=closeModal;
   m.querySelector('#sOk').onclick=()=>doSave(false,m);
   if(editing) m.querySelector('#sNew').onclick=()=>doSave(true,m);
+  afterSave=(typeof after==='function') ? after : null;
 }
 function doSave(asNew,m){
   const name=m.querySelector('#sName').value.trim();
@@ -1708,8 +1750,10 @@ function doSave(asNew,m){
   delete rec.deletedAt;
   const i=root.patterns.findIndex(p=>p.id===rec.id);
   if(i>=0) root.patterns[i]=rec; else root.patterns.unshift(rec);
+  const after=afterSave;
   closeModal(); persist(); renderBank(); updateNavCtx();
   toast('"'+name+'" sparat i banken');
+  if(after) after();
 }
 document.getElementById('saveBtn').onclick=openSaveModal;
 
@@ -1787,8 +1831,8 @@ function renderBank(){
 document.getElementById('bankGrid').addEventListener('click', e=>{
   const b=e.target.closest('[data-open],[data-present],[data-dup],[data-del]');
   if(!b) return;
-  if(b.dataset.open) openPattern(b.dataset.open,false);
-  else if(b.dataset.present) openPattern(b.dataset.present,true);
+  if(b.dataset.open) guardDraft(()=>openPattern(b.dataset.open,false));
+  else if(b.dataset.present) guardDraft(()=>openPattern(b.dataset.present,true));
   else if(b.dataset.dup) duplicatePattern(b.dataset.dup);
   else if(b.dataset.del) deletePattern(b.dataset.del);
 });
@@ -1797,7 +1841,7 @@ document.getElementById('bankGrid').addEventListener('click', e=>{
   el.addEventListener('input', renderBank);
   el.addEventListener('change', renderBank);
 });
-document.getElementById('bankNew').onclick=()=>{
+document.getElementById('bankNew').onclick=()=>guardDraft(()=>{
   draft=freshDraft();
   draft.defense=root.settings.def;
   document.getElementById('defSelect').value=root.settings.def;
@@ -1805,7 +1849,7 @@ document.getElementById('bankNew').onclick=()=>{
   selectedToken=null; selectPath(null);
   placeFormation(draft.defense);
   showView('vDraw'); renderAll(); persist();
-};
+});
 
 function openPattern(id, present){
   const p=root.patterns.find(q=>q.id===id);
